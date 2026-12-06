@@ -60,15 +60,7 @@ else:
 
 import dak_export
 
-'''
-pb5_#876.stp
-StitchWorld3_74_26x62.stp
-StitchWorld_392_24x76.stp
-StitchWorld_7_75x80.stp
-StitchWorld_II_808_50x80.stp
-Web_147_24x54.stp
-Web_61_24x60.stp
-'''
+
 SAMPLES = [
     (
         "./assets/054.pat",
@@ -107,8 +99,36 @@ SAMPLES = [
         "pb5_217.stp",
     ),
     (
+        "./assets/pb5_876.stp",
+        "pb5_876.stp",
+    ),
+    (
         "./assets/StitchWorld3_26_14x52.stp",
         "StitchWorld3_26_14x52.stp",
+    ),
+    (
+        "./assets/StitchWorld3_74_26x62.stp",
+        "StitchWorld3_74_26x62.stp",
+    ),
+    (
+        "./assets/StitchWorld_392_24x76.stp",
+        "StitchWorld_392_24x76.stp",
+    ),
+    (
+        "./assets/StitchWorld_7_75x80.stp",
+        "StitchWorld_7_75x80.stp",
+    ),
+    (
+        "./assets/StitchWorld_II_808_50x80.stp",
+        "StitchWorld_II_808_50x80.stp",
+    ),
+    (
+        "./assets/Web_147_24x54.stp",
+        "Web_147_24x54.stp",
+    ),
+    (
+        "./assets/Web_61_24x60.stp",
+        "Web_61_24x60.stp",
     ),
     ("__synthetic__", "Synthetic 24x24 (Colors + Stitches + Cable)"),
 ]
