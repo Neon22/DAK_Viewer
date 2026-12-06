@@ -60,38 +60,55 @@ else:
 
 import dak_export
 
+'''
+pb5_#876.stp
+StitchWorld3_74_26x62.stp
+StitchWorld_392_24x76.stp
+StitchWorld_7_75x80.stp
+StitchWorld_II_808_50x80.stp
+Web_147_24x54.stp
+Web_61_24x60.stp
+'''
 SAMPLES = [
     (
-        "/assets/aistudio/stp_pattern-Passap_249_40x48_88f61431.txt",
-        "Passap 249 (40x48) — Real .stp",
+        "./assets/054.pat",
+        "054.pat",
     ),
     (
-        "/assets/aistudio/stp_pattern-Juki_65_12x60_d815a55d.txt",
-        "Juki 65 (12x60) — Real .stp",
+        "./assets/065.pat",
+        "065.pat",
+    ),
+        (
+        "./assets/166.pat",
+        "166.pat",
+    ),
+        (
+        "./assets/169.pat",
+        "169.pat",
     ),
     (
-        "/assets/aistudio/stp_pattern-Toyota950_2_24x60_182af2cf.txt",
-        "Toyota 950 2 (24x60) — Real .stp",
+        "./assets/Juki#67_12x44.stp",
+        "Juki#67_12x44.stp",
     ),
     (
-        "/assets/aistudio/stp_pattern-Web_140_60x20_f1bbe40e.txt",
-        "Web 140 (60x20) — Real .stp",
+        "./assets/Mylars7_19_30x44.stp",
+        "Mylars7_19_30x44.stp",
     ),
     (
-        "/assets/aistudio/stp_pattern-StitchWorld3_3_74x96_bb78cba1.txt",
-        "StitchWorld 3-3 (74x96) — Real .stp",
+        "./assets/Passap_143_40x37.stp",
+        "Passap_143_40x37.stp",
     ),
     (
-        "/assets/aistudio/stp_pattern-Mylars15_45_60x150_4383d1d4.txt",
-        "Mylars 15 45 (60x150) — Real .stp",
+        "./assets/pb5_#087.stp",
+        "pb5_#087.stp",
     ),
     (
-        "/assets/aistudio/stp_pattern-Web_175_184x50_6fcc1d1c.txt",
-        "Web 175 (184x50) — Real .stp",
+        "./assets/pb5_#217.stp",
+        "pb5_#217.stp",
     ),
     (
-        "/assets/aistudio/072_f6f11b2d.txt",
-        "072 Houndstooth (24x48) — Real .pat (D4C)",
+        "./assets/StitchWorld3_26_14x52.stp",
+        "StitchWorld3_26_14x52.stp",
     ),
     ("__synthetic__", "Synthetic 24x24 (Colors + Stitches + Cable)"),
 ]
