@@ -87,8 +87,8 @@ SAMPLES = [
         "169.pat",
     ),
     (
-        "./assets/Juki#67_12x44.stp",
-        "Juki#67_12x44.stp",
+        "./assets/Juki67_12x44.stp",
+        "Juki67_12x44.stp",
     ),
     (
         "./assets/Mylars7_19_30x44.stp",
@@ -99,12 +99,12 @@ SAMPLES = [
         "Passap_143_40x37.stp",
     ),
     (
-        "./assets/pb5_#087.stp",
-        "pb5_#087.stp",
+        "./assets/pb5_087.stp",
+        "pb5_087.stp",
     ),
     (
-        "./assets/pb5_#217.stp",
-        "pb5_#217.stp",
+        "./assets/pb5_217.stp",
+        "pb5_217.stp",
     ),
     (
         "./assets/StitchWorld3_26_14x52.stp",
