@@ -1,0 +1,6 @@
+name = "DesignaKnit STP Importer"
+description = "PyScript Pyodide runtime configuration for dak_stp and dak_export"
+
+[files]
+"./dak_stp.py" = "./dak_stp.py"
+"./dak_export.py" = "./dak_export.py"
