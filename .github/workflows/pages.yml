@@ -1,0 +1,71 @@
+name: Deploy DAK_Viewer to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage static site
+        shell: bash
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp index.html _site/
+          if [ -d public ]; then
+            cp -a public/. _site/
+          else
+            for item in *.py *.toml *.css *.js *.svg *.png *.ico assets CNAME; do
+              if [ -e "$item" ]; then
+                cp -a "$item" _site/
+              fi
+            done
+          fi
+          base="${BASE_PATH%/}"
+          if [ -n "$base" ]; then
+            sed -i \
+              -e "s|href=\"/\"|href=\"${base}/\"|g" \
+              -e "s|href=\"/styles.css\"|href=\"${base}/styles.css\"|g" \
+              -e "s|src=\"/app.py\"|src=\"${base}/app.py\"|g" \
+              -e "s|config=\"/pyscript.toml\"|config=\"${base}/pyscript.toml\"|g" \
+              _site/index.html
+            if [ -f _site/app.py ]; then
+              sed -i "s|\"/assets/|\"${base}/assets/|g" _site/app.py
+            fi
+          fi
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

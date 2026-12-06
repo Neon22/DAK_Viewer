@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DesignaKnit STP Importer</title>
+    <meta
+      name="description"
+      content="Static PyScript Pyodide data examination, Japanese knitting chart, batch scanner, and indexed-color PNG/JSON exporter for DesignaKnit .stp and .pat files."
+    />
+    <meta property="og:title" content="DesignaKnit STP Importer" />
+    <meta
+      property="og:description"
+      content="Static PyScript Pyodide data examination, chunk inspection, Japanese knitting chart, batch scanner, and indexed-color PNG/JSON exporter for DesignaKnit .stp and .pat files."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://pyscript.net/releases/2026.7.3/core.css"
+    />
+    <script
+      type="module"
+      src="https://pyscript.net/releases/2026.7.3/core.js"
+    ></script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand-title">DesignaKnit STP Importer</a>
+
+        <nav class="nav-tabs" aria-label="Inspector sections">
+          <button type="button" class="nav-tab is-active" data-tab="chunks">
+            Chunk Map
+          </button>
+          <button type="button" class="nav-tab" data-tab="pattern">
+            Pattern &amp; Exports
+          </button>
+          <button type="button" class="nav-tab" data-tab="palettes">
+            Palettes &amp; Metadata
+          </button>
+          <button type="button" class="nav-tab" data-tab="batch">
+            Batch Scanner
+          </button>
+        </nav>
+
+        <label for="stp-file-input" class="btn btn-primary file-label">
+          Open .stp / .pat File
+          <input
+            id="stp-file-input"
+            type="file"
+            accept=".stp,.STP,.pat,.PAT,.txt"
+            class="sr-only"
+          />
+        </label>
+      </div>
+    </header>
+
+    <main class="workspace-shell">
+      <section
+        id="control-strip"
+        class="control-strip"
+        aria-label="STP and PAT file selection and dropzone"
+      >
+        <div class="control-left">
+          <div class="control-group">
+            <label for="sample-select" class="control-label">Sample File</label>
+            <select id="sample-select" class="select-control"></select>
+          </div>
+          <span class="empty-note">or drop an .stp or .pat file onto this bar</span>
+        </div>
+
+        <div id="file-meta-line" class="file-meta-line">
+          Initializing PyScript Pyodide runtime...
+        </div>
+      </section>
+
+      <div id="status-banner" class="status-banner is-hidden" role="status"></div>
+
+      <!-- Tab 1: Unencrypted Chunk & Section Map -->
+      <section id="tab-chunks" class="tab-panel is-active">
+        <div id="chunk-metrics" class="metrics-row"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pre-Decryption File Structure &amp; Chunk Map</h2>
+              <p class="panel-subtitle">
+                Every section and RLE block boundary below is walked using unencrypted
+                offsets and 4-byte block headers before running XOR keystream decryption.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Section / Block</th>
+                  <th class="num">Start</th>
+                  <th class="num">End</th>
+                  <th class="num">Bytes</th>
+                  <th class="num">Rows</th>
+                  <th>Encryption</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="chunk-table-body">
+                <tr>
+                  <td colspan="8" class="empty-note">
+                    Waiting for PyScript runtime...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Decoded Pattern Grid, Japanese Chart & Exports -->
+      <section id="tab-pattern" class="tab-panel">
+        <div class="pattern-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Decoded Pattern &amp; Chart View</h2>
+                <p class="panel-subtitle">
+                  Inspect pixel cells (#RRGGBB colors &amp; stitch icons) or view the
+                  standard Japanese JIS knitting chart.
+                </p>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Primary canvas view">
+                <button type="button" class="seg-btn is-active" data-view="grid">
+                  Interactive Grid
+                </button>
+                <button type="button" class="seg-btn" data-view="jpchart">
+                  Japanese Chart
+                </button>
+              </div>
+            </div>
+
+            <div id="grid-controls-wrap">
+              <div class="toolbar-row">
+                <div class="segmented" role="group" aria-label="Display layer">
+                  <button type="button" class="seg-btn" data-layer="color">
+                    Color Blocks
+                  </button>
+                  <button type="button" class="seg-btn" data-layer="stitch">
+                    Stitch Icons
+                  </button>
+                  <button type="button" class="seg-btn is-active" data-layer="combined">
+                    Combined
+                  </button>
+                </div>
+
+                <div class="control-group">
+                  <div class="segmented" role="group" aria-label="Row orientation">
+                    <button type="button" class="seg-btn is-active" data-order="top_down">
+                      Top-Down
+                    </button>
+                    <button type="button" class="seg-btn" data-order="bottom_up">
+                      Bottom-Up Knit
+                    </button>
+                  </div>
+
+                  <label for="zoom-select" class="control-label">Zoom</label>
+                  <select id="zoom-select" class="select-control">
+                    <option value="4">4px</option>
+                    <option value="8">8px</option>
+                    <option value="12">12px</option>
+                    <option value="14" selected>14px</option>
+                    <option value="18">18px</option>
+                    <option value="24">24px</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="hover-readout" class="hover-readout">
+                Move pointer over pattern cells to inspect color (#RRGGBB) and stitch.
+              </div>
+
+              <div class="canvas-viewport">
+                <canvas id="pattern-canvas"></canvas>
+              </div>
+            </div>
+
+            <div id="jpchart-viewport-wrap" class="is-hidden">
+              <div class="toolbar-row">
+                <div class="segmented" role="group" aria-label="Japanese chart coloring">
+                  <button type="button" class="seg-btn is-active" data-jpcolor="1">
+                    With Yarn Colors
+                  </button>
+                  <button type="button" class="seg-btn" data-jpcolor="0">
+                    Symbols Only (B&amp;W)
+                  </button>
+                </div>
+                <span class="empty-note">
+                  Bottom-to-top rows · Right-to-left stitch numbers · JIS symbols
+                </span>
+              </div>
+              <div id="jpchart-svg-host" class="jpchart-viewport"></div>
+            </div>
+
+            <div class="color-swatch-row" id="pattern-color-legend"></div>
+            <div class="color-swatch-row" id="pattern-stitch-legend"></div>
+          </div>
+
+          <aside class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Exports</h2>
+                <p class="panel-subtitle">
+                  Indexed PNG, Japanese JIS chart, or structured JSON.
+                </p>
+              </div>
+            </div>
+
+            <div class="segmented export-tabs" role="group" aria-label="Export format">
+              <button type="button" class="seg-btn is-active" data-export="png">
+                Indexed PNG
+              </button>
+              <button type="button" class="seg-btn" data-export="jp">
+                Japanese Chart
+              </button>
+              <button type="button" class="seg-btn" data-export="json">
+                JSON
+              </button>
+            </div>
+
+            <!-- Export Panel: Indexed PNG -->
+            <div id="export-pane-png" class="export-pane is-active">
+              <div class="segmented" role="group" aria-label="PNG Palette mode">
+                <button type="button" class="seg-btn is-active" data-palette="compact">
+                  Compact Used Colors
+                </button>
+                <button type="button" class="seg-btn" data-palette="full71">
+                  Full 71-Slot DAK
+                </button>
+              </div>
+
+              <div class="png-preview-box">
+                <img id="png-preview-img" alt="Indexed-color PNG output preview" />
+              </div>
+
+              <div id="png-meta-list" class="png-meta-list"></div>
+
+              <button type="button" id="download-png-btn" class="btn btn-primary btn-full">
+                Download Indexed PNG
+              </button>
+            </div>
+
+            <!-- Export Panel: Japanese Chart -->
+            <div id="export-pane-jp" class="export-pane">
+              <p class="empty-note" style="margin-top: 12px;">
+                Standard Japanese knitting chart (JIS conventions): bottom-to-top
+                rows, right-to-left stitch numbers, alternating RS/WS row arrows
+                for flat knitting (or right-margin arrows for circular), 5-stitch
+                counting rules, JIS stitch glyphs, and cable crossings.
+              </p>
+
+              <div id="jp-meta-list" class="png-meta-list"></div>
+
+              <div class="stack-actions">
+                <button type="button" id="download-jpsvg-btn" class="btn btn-primary btn-full">
+                  Download Japanese Chart (.svg)
+                </button>
+                <button type="button" id="download-jppng-btn" class="btn btn-full">
+                  Download Japanese Chart (.png)
+                </button>
+              </div>
+            </div>
+
+            <!-- Export Panel: JSON -->
+            <div id="export-pane-json" class="export-pane">
+              <label class="checkbox-row">
+                <input type="checkbox" id="json-extra-toggle" checked />
+                <span>Include extra .stp / .pat metadata (header, notes, cables, defs, changer)</span>
+              </label>
+
+              <div id="json-meta-list" class="png-meta-list"></div>
+
+              <pre id="json-preview-code" class="code-viewer code-viewer-sm"></pre>
+
+              <button type="button" id="download-json-btn" class="btn btn-primary btn-full" style="margin-top: 12px;">
+                Download Pattern JSON (.json)
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Tab 3: Color Palette, Stitch Types, Cables & Header -->
+      <section id="tab-palettes" class="tab-panel">
+        <div class="two-col-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Color Palette (tPaltItem)</h2>
+                <p class="panel-subtitle">
+                  Plaintext 71-slot yarn table. Hover any color block for #RRGGBB.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num">Slot</th>
+                    <th>Color</th>
+                    <th>Hex</th>
+                    <th>Symbol</th>
+                    <th class="num">Box</th>
+                    <th class="num">Flags</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="color-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Stitch Palette (48 Entries)</h2>
+                <p class="panel-subtitle">
+                  Hover stitch icon for stitch name; unmapped symbols fall back to text.
+                </p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>Stitch</th>
+                    <th>Name</th>
+                    <th>SPchar</th>
+                    <th class="num">Flags</th>
+                  </tr>
+                </thead>
+                <tbody id="stitch-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="extras-container"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Header Fields (tStitchPattern / .pat Header)</h2>
+              <p class="panel-subtitle">
+                Unencrypted file header record decoded using DesignaKnit offsets.
+              </p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">Offset</th>
+                  <th>DesignaKnit Field</th>
+                  <th>Type</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="header-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Batch Directory & Multi-File Scanner -->
+      <section id="tab-batch" class="tab-panel">
+        <div
+          id="batch-dropzone"
+          class="control-strip"
+          aria-label="Multi-file and directory scanner controls"
+        >
+          <div class="control-left">
+            <label for="batch-files-input" class="btn btn-primary file-label">
+              Select Multiple Files
+              <input
+                id="batch-files-input"
+                type="file"
+                multiple
+                accept=".stp,.STP,.pat,.PAT,.txt"
+                class="sr-only"
+              />
+            </label>
+
+            <label for="batch-dir-input" class="btn file-label">
+              Select Folder
+              <input
+                id="batch-dir-input"
+                type="file"
+                webkitdirectory
+                directory
+                multiple
+                class="sr-only"
+              />
+            </label>
+
+            <button type="button" id="batch-scan-samples-btn" class="btn">
+              Scan Built-in Samples (9)
+            </button>
+          </div>
+
+          <div id="batch-status-line" class="file-meta-line">
+            Drop multiple .stp or .pat files or choose a directory to inspect patterns and check format coverage.
+          </div>
+        </div>
+
+        <div id="batch-metrics" class="metrics-row"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Directory &amp; Batch Scan Results</h2>
+              <p class="panel-subtitle">
+                Filter files by presence of notes, cable definitions, stitch definitions,
+                or symbol count, then open any file directly in the inspector.
+              </p>
+            </div>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="segmented" role="group" aria-label="Batch filter">
+              <button type="button" class="seg-btn is-active" data-bfilter="all">
+                All Files
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="pat">
+                .pat Only
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="notes">
+                Has Notes
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="cables">
+                Has Cables
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="symdefs">
+                Has Stitch Defs
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="multistitch">
+                2+ Symbols
+              </button>
+              <button type="button" class="seg-btn" data-bfilter="multicolor">
+                3+ Colors
+              </button>
+            </div>
+
+            <div class="control-group">
+              <label for="batch-search-input" class="control-label">Filter Name</label>
+              <input
+                id="batch-search-input"
+                type="search"
+                class="text-input"
+                placeholder="Search filename..."
+              />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>File</th>
+                  <th>Format</th>
+                  <th class="num">Size (W×H)</th>
+                  <th>Colors Used</th>
+                  <th>Unique Symbols Referenced</th>
+                  <th>Notes</th>
+                  <th>Cables</th>
+                  <th>Stitch Defs</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="batch-table-body">
+                <tr>
+                  <td colspan="9" class="empty-note">
+                    No files scanned yet. Select a folder, drop multiple files, or click
+                    Scan Built-in Samples (9).
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <div id="canvas-tooltip" class="canvas-tooltip" role="tooltip"></div>
+
+    <script type="py" src="./app.py" config="./pyscript.toml"></script>
+  </body>
+</html>
