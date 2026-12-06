@@ -50,7 +50,7 @@ from pyodide.ffi import create_proxy
 # Parser variant toggle:
 #   False -> full `dak_stp.py` (parses all sections incl. TraceImage, PubRec, Colour Changer, all 71 header fields)
 #   True  -> cutdown `dak_stp_minimal.py` (labels non-essential chunks/regions as ignored while keeping core outputs)
-USE_MINIMAL_STP_PARSER = True
+USE_MINIMAL_STP_PARSER = False
 
 if USE_MINIMAL_STP_PARSER:
     import dak_stp_minimal as dak_stp
